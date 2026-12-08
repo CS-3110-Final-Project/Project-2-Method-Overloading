@@ -1,0 +1,30 @@
+
+class TurnstileController {
+    void access(int token) {
+        token = token;
+    }
+
+    void access(float token) {
+        token = token;
+    }
+
+    void action(int code) {
+        code = code;
+    }
+}
+
+TurnstileController gate = new TurnstileController();
+
+gate.access(1);
+gate.action(2);
+gate.action(2);
+
+gate.access(1.0);
+gate.action(2);
+gate.action(2);
+
+gate.action(1);
+gate.action(4);
+
+gate.action(3);
+gate.action(4);
