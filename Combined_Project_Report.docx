@@ -1,0 +1,124 @@
+# CS 3110 – Formal Languages and Automata
+## Combined Group Project Report
+
+**Project 1:** Turnstile Entry System with Emergency Trigger
+
+**Project 2:** Method Overloading Syntax Checker
+
+### Group Members
+- Jacob Lee
+- Justin Li
+- Cecilia Nguyen
+- Hope Gomez
+
+---
+
+## 1. Introduction
+
+The purpose of this project is to demonstrate how formal languages and automata can be applied to real-world programming systems. Our group combined two projects: a Turnstile Entry System using a Deterministic Finite Automaton (DFA) and a Method Overloading Syntax Checker using a simplified Context-Free Grammar (CFG).
+
+The turnstile system manages entry through different states, while the syntax checker validates method declarations and calls. By combining both programs, we can use valid method calls to control the turnstile system.
+
+## 2. Project 1: Turnstile Entry System
+
+The Turnstile Entry System simulates a security gate that allows users to enter by inserting a coin or scanning a valid pass. The program also detects unauthorized entry attempts and responds to emergency situations.
+
+The system uses five states:
+
+- **Locked:** The turnstile is locked and does not allow entry.
+- **Unlocked:** A valid coin or pass has been accepted.
+- **Entry_Granted:** A person has successfully passed through.
+- **Alarm:** Someone attempted to enter without authorization.
+- **Emergency_Unlocked:** The turnstile unlocks during an emergency.
+
+The initial state is `Locked`, and the accepting states are `Locked`, `Entry_Granted`, and `Emergency_Unlocked`.
+
+### DFA Transitions
+
+The system changes states depending on the input received.
+
+| Current State | Input | Next State |
+|---|---|---|
+| Locked | coin_inserted | Unlocked |
+| Locked | pass_scanned | Unlocked |
+| Locked | push_attempt | Alarm |
+| Unlocked | pass_through | Entry_Granted |
+| Unlocked | push_attempt | Entry_Granted |
+| Alarm | reset_emergency | Locked |
+| Any State | emergency_trigger | Emergency_Unlocked |
+| Emergency_Unlocked | reset_emergency | Locked |
+| Entry_Granted | pass_through | Locked |
+
+For inputs not otherwise specified, the program keeps the current state unchanged. We also included a transition from `Entry_Granted` to `Locked` so the turnstile can prepare for the next person.
+
+## 3. Project 2: Method Overloading Syntax Checker
+
+The second project focuses on validating method overloading in a simplified programming language with Java-style syntax.
+
+Method overloading allows multiple methods to share the same name as long as they have different parameter types or numbers of parameters.
+
+Our Python program checks method declarations, parameter types, and method invocations.
+
+For example:
+
+```java
+void access(int token) {
+    token = token;
+}
+
+void access(float token) {
+    token = token;
+}
+```
+
+Both methods have the same name but accept different parameter types, making them valid overloaded methods.
+
+The syntax checker uses rules based on a Context-Free Grammar (CFG) to analyze the structure of the input program.
+
+It verifies that method declarations use supported syntax, rejects duplicate method signatures, and checks whether method calls match an existing declaration.
+
+Our implementation supports a simplified subset of the grammar rather than the complete Java programming language.
+
+## 4. Combining Both Projects
+
+We combined the projects by allowing validated method calls to trigger actions in the turnstile system.
+
+The syntax checker first examines the input program. If its syntax and method calls are valid, the combined program translates supported calls into turnstile inputs.
+
+For example:
+
+- `gate.access(1)` simulates inserting a coin.
+- `gate.access(1.0)` simulates scanning a valid pass.
+- `gate.action(2)` simulates passing through the turnstile.
+- `gate.action(3)` triggers an emergency.
+- `gate.action(4)` resets the emergency or alarm.
+
+This demonstrates how method validation and DFA state transitions can work together in a single program.
+
+## 5. Testing and Error Handling
+
+The program includes several scenarios that can be used to verify its behavior.
+
+**Normal Entry:**
+
+Locked → Unlocked → Entry_Granted → Locked
+
+**Unauthorized Entry:**
+
+Locked → Alarm → Locked
+
+**Emergency Handling:**
+
+Any State → Emergency_Unlocked → Locked
+
+For the syntax checker, valid overloaded methods should be accepted, while duplicate method signatures or calls without a matching overload should produce an error.
+
+The program also checks for invalid menu selections, unsupported inputs, and missing input files.
+
+## 6. Conclusion
+
+This project helped our group understand how Deterministic Finite Automata and Context-Free Grammars can be used in programming.
+
+The turnstile system demonstrates how states and transitions control a real-world process, while the method overloading checker demonstrates how programming language syntax can be validated.
+
+Combining these two projects allowed us to see how formal language concepts can work together within a single Python application.
