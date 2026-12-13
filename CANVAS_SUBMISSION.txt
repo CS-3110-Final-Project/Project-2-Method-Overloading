@@ -5,4 +5,4 @@ Repository: https://github.com/justinli7600/Project-2-Method-Overloading
 Report PDF: https://github.com/justinli7600/Project-2-Method-Overloading/blob/main/docs/report.pdf
 Video (15m): Not submitted — professor confirmed video is optional and skipping does not affect base grade.
 
-IMPORTANT: Verify URLs after uploading the updated files; fill in the university email addresses in the report and regenerate PDF.
+
