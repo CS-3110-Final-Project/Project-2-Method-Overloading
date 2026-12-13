@@ -1,0 +1,25 @@
+# Simplified Java-style method fragment accepted by the checker.
+# This CFG describes the structural layer. Signature uniqueness and matching
+# are semantic constraints checked separately with a symbol table.
+Program       -> ClassDecl ObjectCreation InvocationList
+ClassDecl     -> 'class' ID '{' MethodList '}'
+MethodList    -> MethodDecl MethodList | MethodDecl
+MethodDecl    -> ReturnType ID '(' Params ')' '{' Stmts '}'
+ReturnType    -> 'int' | 'float' | 'void'
+Params        -> Param ParamTail | epsilon
+ParamTail     -> ',' Param ParamTail | epsilon
+Param         -> Type ID
+Type          -> 'int' | 'float'
+Stmts         -> Stmt Stmts | epsilon
+Stmt          -> 'return' Expr ';' | ID '=' Expr ';' | ID '.' ID '(' Args ')' ';'
+Expr          -> Atom ExprTail
+ExprTail      -> '+' Atom ExprTail | '-' Atom ExprTail | epsilon
+Atom          -> ID | NUM
+ObjectCreation -> ID ID '=' 'new' ID '(' ')' ';'
+InvocationList -> Invocation InvocationList | Invocation
+Invocation    -> ID '.' ID '(' Args ')' ';'
+Args          -> Number ArgTail | epsilon
+ArgTail       -> ',' Number ArgTail | epsilon
+Number        -> INT | FLOAT | '-' INT | '-' FLOAT
+# ID, INT, FLOAT are lexical classes. Parser does not validate variable scopes,
+# method bodies semantically, or Java type promotions.

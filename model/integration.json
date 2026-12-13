@@ -1,0 +1,8 @@
+{
+  "access(int)": "coin_inserted",
+  "access(float)": "pass_scanned",
+  "action(1)": "push_attempt",
+  "action(2)": "pass_through",
+  "action(3)": "emergency_trigger",
+  "action(4)": "reset_emergency"
+}
