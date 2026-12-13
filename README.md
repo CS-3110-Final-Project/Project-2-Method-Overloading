@@ -1,43 +1,18 @@
-CS 3110 – Combined Group Project
+# Method Overloading Syntax Checker — CS 3110 Project 2
 
-Group Members
+## What this project is
+A simplified Java-style syntax checker that recognizes method declarations, detects duplicate parameter signatures, and resolves calls by exact int/float parameter types. A validated `access(int)` / `access(float)` call can operate the Project 1 turnstile. It is not a complete Java parser.
 
-Jacob Lee
+## Prerequisites (versions)
+Python 3.9 or newer; standard library only.
 
-Justin Li
+## Build
+No build step.
 
-Cecilia Nguyen
+## Run on one input
+Run `python main.py` from the project root, then choose option 2 for the bundled example or option 3 for a text file. `example_program.txt` contains the sample source.
 
-Hope Gomez
+## Reproduce the report's tables
+Run `python tests/run.py` to evaluate 32 valid and invalid inputs and generate `results/test_results.csv`. The supported grammar is documented in `model/grammar.bnf` and integration mapping in `model/integration.json`.
 
-Description
-
-This project combines a Turnstile Entry System using a Deterministic Finite Automaton (DFA) with a Method Overloading Syntax Checker using a simplified Context-Free Grammar (CFG).
-
-The syntax checker validates method declarations and calls, while the DFA handles turnstile operations such as entry, alarms, and emergencies.
-
-Features
-
-Turnstile entry using coins or passes
-
-Unauthorized entry detection
-
-Emergency unlocking and reset
-
-Method overloading syntax validation
-
-Integration between both systems
-
-How to Run
-
-Make sure Python 3 is installed.
-
-Open the project folder in a terminal.
-
-Run python main.py.
-
-Select an option from the menu.
-
-Requirements
-
-Python 3 (no additional libraries required).
+The IEEE report is at `docs/report.pdf`; LaTeX source at `docs/report.tex`. The implementation uses a hand-written parser with a semantic signature table; unsupported Java constructs are explicitly limited. AI assistance is disclosed.

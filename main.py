@@ -128,9 +128,7 @@ def main():
             try:
                 if choice == '2':
                     # Read the included example program
-                    source = Path(__file__).with_name(
-                        'example_program.txt'
-                    ).read_text(encoding='utf-8')
+                    source = Path(__file__).resolve().parent.parent / 'example_program.txt'.read_text(encoding='utf-8')
 
                 else:
                     # Read a user-provided program

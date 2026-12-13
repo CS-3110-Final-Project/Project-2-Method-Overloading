@@ -1,0 +1,33 @@
+id,case,expected,actual,pass,diagnostic
+1,valid_int,ACCEPT,ACCEPT,PASS,accepted
+2,valid_float,ACCEPT,ACCEPT,PASS,accepted
+3,valid_negative,ACCEPT,ACCEPT,PASS,accepted
+4,valid_negative_float,ACCEPT,ACCEPT,PASS,accepted
+5,valid_action,ACCEPT,ACCEPT,PASS,accepted
+6,valid_many,ACCEPT,ACCEPT,PASS,accepted
+7,valid_comments,ACCEPT,ACCEPT,PASS,accepted
+8,valid_many_calls,ACCEPT,ACCEPT,PASS,accepted
+9,valid_zero,ACCEPT,ACCEPT,PASS,accepted
+10,valid_spaces,ACCEPT,ACCEPT,PASS,accepted
+11,valid_long,ACCEPT,ACCEPT,PASS,accepted
+12,valid_method_names,ACCEPT,ACCEPT,PASS,accepted
+13,duplicate_sig,REJECT,REJECT,PASS,"Duplicate overload: access('int',)"
+14,wrong_overload,REJECT,REJECT,PASS,"No matching overload for access('int', 'int')"
+15,wrong_name,REJECT,REJECT,PASS,"No matching overload for missing('int',)"
+16,wrong_object,REJECT,REJECT,PASS,Unknown object: other
+17,missing_semicolon,REJECT,REJECT,PASS,"Expected ;, got end of file"
+18,missing_rparen,REJECT,REJECT,PASS,"Expected ), got ;"
+19,missing_lparen,REJECT,REJECT,PASS,"Expected (, got 1"
+20,bad_numeric,REJECT,REJECT,PASS,Unexpected character at position 188
+21,float_bad_match,REJECT,REJECT,PASS,"No matching overload for action('float',)"
+22,missing_class,REJECT,REJECT,PASS,"Expected class, got clazz"
+23,missing_curly,REJECT,REJECT,PASS,"Expected {, got void"
+24,wrong_instantiation,REJECT,REJECT,PASS,Object type must match declared class
+25,missing_invocation,REJECT,REJECT,PASS,Program needs at least one method invocation
+26,bad_return_type,REJECT,REJECT,PASS,Invalid method return type: boolean
+27,unclosed_method,REJECT,REJECT,PASS,Invalid method return type: Gate
+28,malformed_param,REJECT,REJECT,PASS,"Expected identifier, got )"
+29,unknown_char,REJECT,REJECT,PASS,Unexpected character at position 188
+30,trailing_comma,REJECT,REJECT,PASS,Arguments must be numeric literals: )
+31,wrong_type,REJECT,REJECT,PASS,"Expected int or float, got string"
+32,extra_closing,REJECT,REJECT,PASS,"Expected ;, got )"

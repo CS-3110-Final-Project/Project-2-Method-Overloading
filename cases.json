@@ -1,0 +1,194 @@
+[
+  {
+    "id": 1,
+    "label": "valid_int",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 2,
+    "label": "valid_float",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1.0);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 3,
+    "label": "valid_negative",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(-5);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 4,
+    "label": "valid_negative_float",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(-3.5);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 5,
+    "label": "valid_action",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.action(3);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 6,
+    "label": "valid_many",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1); gate.action(2);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 7,
+    "label": "valid_comments",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\n// comment\ngate.access(1);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 8,
+    "label": "valid_many_calls",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.action(3); gate.action(4); gate.access(1.0);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 9,
+    "label": "valid_zero",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(0);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 10,
+    "label": "valid_spaces",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate . access (  1 ) ;",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 11,
+    "label": "valid_long",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1); gate.access(1); gate.access(1); gate.access(1); gate.access(1); gate.access(1); gate.access(1); gate.access(1); ",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 12,
+    "label": "valid_method_names",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.action(1);",
+    "expected": "ACCEPT"
+  },
+  {
+    "id": 13,
+    "label": "duplicate_sig",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void access(int other) { other = other; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 14,
+    "label": "wrong_overload",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1,2);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 15,
+    "label": "wrong_name",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.missing(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 16,
+    "label": "wrong_object",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\nother.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 17,
+    "label": "missing_semicolon",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1)",
+    "expected": "REJECT"
+  },
+  {
+    "id": 18,
+    "label": "missing_rparen",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1;",
+    "expected": "REJECT"
+  },
+  {
+    "id": 19,
+    "label": "missing_lparen",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access 1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 20,
+    "label": "bad_numeric",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(\"x\");",
+    "expected": "REJECT"
+  },
+  {
+    "id": 21,
+    "label": "float_bad_match",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.action(1.0);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 22,
+    "label": "missing_class",
+    "source": "clazz Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 23,
+    "label": "missing_curly",
+    "source": "class Gate \n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 24,
+    "label": "wrong_instantiation",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Other();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 25,
+    "label": "missing_invocation",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\n",
+    "expected": "REJECT"
+  },
+  {
+    "id": 26,
+    "label": "bad_return_type",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    boolean action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 27,
+    "label": "unclosed_method",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; \n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 28,
+    "label": "malformed_param",
+    "source": "class Gate {\n    void access(int) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 29,
+    "label": "unknown_char",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(@);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 30,
+    "label": "trailing_comma",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1,);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 31,
+    "label": "wrong_type",
+    "source": "class Gate {\n    void access(string token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1);",
+    "expected": "REJECT"
+  },
+  {
+    "id": 32,
+    "label": "extra_closing",
+    "source": "class Gate {\n    void access(int token) { token = token; }\n    void access(float token) { token = token; }\n    void action(int code) { code = code; }\n}\nGate gate = new Gate();\ngate.access(1));",
+    "expected": "REJECT"
+  }
+]
