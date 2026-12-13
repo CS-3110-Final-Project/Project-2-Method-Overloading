@@ -1,0 +1,135 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,url,tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single}
+\setlength{\tabcolsep}{3pt}
+\begin{document}
+\title{A Hand-Written Parser and Signature Checker for Method Overloading}
+\author{\IEEEauthorblockN{Jacob Lee, Justin Li, Cecilia Nguyen, Hope Gomez}
+\IEEEauthorblockA{Department of Computer Science, California State Polytechnic University, Pomona\\
+Email addresses: to be supplied by group members before submission}}
+\maketitle
+\begin{abstract}
+This paper describes a small Python recognizer for Java-style method declarations and calls, with special attention to overloading by parameter count and type. The supported fragment contains class declarations, method definitions, integer and floating-point parameter types, simple method bodies, object construction, and direct method invocations. We distinguish syntactic recognition, described with context-free productions, from semantic validation, performed by a signature table. Exact call signatures are matched against declarations; duplicate declarations and calls for unknown overloads are rejected with descriptive diagnostics. The parser is hand-written, not generated, and scans an input program in a single forward pass while recording overloads. We give two derivations and structural parse trees, discuss grammar ambiguity and the non-regularity of a more general nested-call language, and test 32 complete programs. The tests include 12 valid inputs and 20 deliberately invalid cases involving duplicate signatures, bad punctuation, mismatched parameter lists, and unexpected characters. All 32 outcomes matched expectations. We also demonstrate optional integration: a valid overloaded access call can translate to a turnstile DFA event. This implementation intentionally supports only a restricted grammar and does not recognize arbitrary Java syntax or fully nested expressions.
+\end{abstract}
+\begin{IEEEkeywords}context-free grammar, method overloading, parser, signature table, syntax validation\end{IEEEkeywords}
+\section{Introduction}
+Overloaded methods share a name but differ in number or types of parameters. A source checker must recognize a declaration's structure before it can compare signatures and validate invocations. We built a Python recognizer for a specified, Java-like fragment, using a scanner, recursive routines for production groups, and a dictionary of declared overloads. The distinction between syntax and semantic signature matching is essential: a CFG establishes well-formed phrase structure, but a symbol table establishes which declaration a later call names \cite{aho}.
+\par\textbf{Contributions:} a stated input-language boundary; a grammar for the supported fragment; exact-match overload resolution; a reproducible 32-case positive/negative suite; and an optional link from validated calls to a turnstile controller.
+\section{Background}
+CFGs can express hierarchical productions through recursive nonterminals. A PDA can recognize nested constructs by storing pending delimiters on its stack, whereas a finite automaton cannot generally maintain unbounded nesting depth \cite{sipser,hopcroft}. Parsing declarations also differs from checking that all signatures are unique: the latter requires comparison of identifiers and sequences of types across distinct declarations, implemented here with a semantic table \cite{aho}.
+\par\textbf{Non-regular target-language argument.} Consider the broader target language of freely nested method calls and focus on an isolated fragment $L_b=\{\texttt{f(}^{n}\texttt{x}\texttt{)}^{n}\mid n\geq1\}$ (with nested applications of \texttt{f}). If $L_b$ were regular, choose pumping length $p$ and $w=\texttt{f(}^{p}\texttt{x}\texttt{)}^{p}$. Every factorization $w=xyz$ with $|xy|\leq2p$ and $|y|>0$, after constraining to the repeated opening prefix, pumps out opening material but not closing parentheses, leaving mismatched nesting. More formally, intersect with a regular restriction to this form and apply the homomorphism mapping \texttt{f(} to $a$ and \texttt{)} to $b$: its image is $\{a^n b^n:n\geq1\}$, known non-regular. The implemented restricted literal-argument subset \emph{does not} support this nested-call family; we make no claim that its entire syntactic fragment is non-regular. This limitation matters when judging model coverage.
+\section{The Formal Model}
+The syntax layer is described as $G=(V,\Sigma,R,S)$, where $S=\texttt{Program}$, $V$ contains the nonterminals in the accompanying \texttt{model/grammar.bnf}, $\Sigma$ consists of identifier and numeric lexical classes plus the listed Java-style keywords and punctuation, and $R$ is the listed production set. The core productions are:
+\begin{lstlisting}
+Program -> ClassDecl ObjectCreation InvocationList
+ClassDecl -> 'class' ID '{' MethodList '}'
+MethodList -> MethodDecl MethodList | MethodDecl
+MethodDecl -> ReturnType ID '(' Params ')' '{' Stmts '}'
+ReturnType -> 'int' | 'float' | 'void'
+Params -> Param ParamTail | epsilon
+ParamTail -> ',' Param ParamTail | epsilon
+Param -> Type ID
+Type -> 'int' | 'float'
+InvocationList -> Invocation InvocationList | Invocation
+Invocation -> ID '.' ID '(' Args ')' ';'
+Args -> Number ArgTail | epsilon
+ArgTail -> ',' Number ArgTail | epsilon
+Number -> INT | FLOAT | '-' INT | '-' FLOAT
+\end{lstlisting}
+Other productions define assignment/return statements, expressions and object construction in the model file. The checker tokenizes source text, reads each declaration, and constructs a mapping $\text{name}\mapsto\{(t_1,\ldots,t_k)\}$. It rejects insertion of the same tuple a second time. During a call it infers the types of numeric literals, then requires exact membership in this mapping. This context-dependent condition is not guaranteed by the CFG alone.
+\clearpage
+\subsection{Derivations and Parse Trees}
+For compactness, two leftmost derivations focus on the $\texttt{Params}$ nonterminal, using the actual production subset. One parameter derives:
+\begin{align*}
+\texttt{Params}&\Rightarrow\texttt{Param ParamTail}\\
+&\Rightarrow\texttt{Type ID ParamTail}\\
+&\Rightarrow\texttt{int ID ParamTail}\\
+&\Rightarrow\texttt{int ID}.
+\end{align*}
+Two parameters derive:
+\begin{align*}
+\texttt{Params}&\Rightarrow\texttt{Param ParamTail}\\
+&\Rightarrow\texttt{Type ID ParamTail}\\
+&\Rightarrow\texttt{int ID ParamTail}\\
+&\Rightarrow\texttt{int ID , Param ParamTail}\\
+&\Rightarrow\texttt{int ID , Type ID ParamTail}\\
+&\Rightarrow\texttt{int ID , float ID ParamTail}\\
+&\Rightarrow\texttt{int ID , float ID}.
+\end{align*}
+\begin{figure}[!t]\centering
+\begin{tikzpicture}[level distance=7mm,sibling distance=18mm,every node/.style={font=\scriptsize}]
+\node{Params} child {node {Param} child {node{Type} child {node{int}}} child{node{ID}}} child{node {ParamTail} child{node{$\varepsilon$}}};
+\end{tikzpicture}
+\caption{Parse tree of the single-parameter derivation.}\end{figure}
+\begin{figure}[!t]\centering
+\begin{tikzpicture}[level distance=7mm,every node/.style={font=\scriptsize},level 1/.style={sibling distance=28mm},level 2/.style={sibling distance=16mm},level 3/.style={sibling distance=10mm}]
+\node{Params} child {node {Param} child {node {Type} child {node {int}}} child{node{ID}}} child{node {ParamTail} child{node{,}} child{node{Param} child{node{Type} child{node{float}}} child{node{ID}}} child{node{ParamTail} child{node{$\varepsilon$}}}};
+\end{tikzpicture}
+\caption{Parse tree of the two-parameter derivation.}\end{figure}
+\par\textbf{Ambiguity.} The right-recursive parameter and argument tails are unambiguous for comma-separated lexical tokens: each comma determines a unique next parameter/argument, and the empty rule can apply only when no more separators remain. A full ambiguity proof of every language construct is beyond this restricted implementation, so this claim concerns parameter/argument lists. The scanner recognizes numeric tokens before punctuation; overload matching is an independent semantic step.
+\section{Implementation}
+The entry point is \texttt{python main.py}. \texttt{src/syntax\_checker.py} implements lexical analysis and a hand-written predictive-style parser with \texttt{take}, \texttt{method\_declaration}, and \texttt{method\_invocation} routines. Duplicate signatures raise an exception; matched calls are returned as records including name, arguments and type tuple. The source is available at \url{https://github.com/justinli7600/Project-2-Method-Overloading} \cite{repo}; verify the link after uploading updated folders.
+\par The optional combined demonstration imports \texttt{src/turnstile.py} and maps \texttt{access(int)} to coin insertion and \texttt{access(float)} to a pass scan. Unsupported overload names are checked but not executed. This linking policy is stored in \texttt{model/integration.json}. The parser does not support nested call arguments, general Java semantics, variable typing at invocation sites, or complete scope checks. Most error messages report the expected token and actual token; they do not yet supply a precise source line and column.
+\clearpage
+\section{Results}
+Tests are reproducible with \texttt{python tests/run.py}; the runner checks 32 full programs from \texttt{tests/cases.json} and creates \texttt{results/test\_results.csv}. Exactly 12 were intended to be accepted and 20 intended to be rejected. The next two tables list the expected and observed classification of each run. In every row the expected and observed outcomes agree, for 32/32 correct classifications.
+\begin{table}[!t]\centering\caption{Project 2 Test Results, Cases 1--16 (A=Accept, R=Reject)}\tiny\begin{tabular}{r l ccc}\toprule\# & Input case & Exp & Act & Pass\\\midrule
+1 & valid\_int & A & A & Y\\
+2 & valid\_float & A & A & Y\\
+3 & valid\_negative & A & A & Y\\
+4 & valid\_negative\_float & A & A & Y\\
+5 & valid\_action & A & A & Y\\
+6 & valid\_many & A & A & Y\\
+7 & valid\_comments & A & A & Y\\
+8 & valid\_many\_calls & A & A & Y\\
+9 & valid\_zero & A & A & Y\\
+10 & valid\_spaces & A & A & Y\\
+11 & valid\_long & A & A & Y\\
+12 & valid\_method\_names & A & A & Y\\
+13 & duplicate\_sig & R & R & Y\\
+14 & wrong\_overload & R & R & Y\\
+15 & wrong\_name & R & R & Y\\
+16 & wrong\_object & R & R & Y\\\bottomrule\end{tabular}\end{table}
+\begin{table}[!t]\centering\caption{Project 2 Test Results, Cases 17--32 (A=Accept, R=Reject)}\tiny\begin{tabular}{r l ccc}\toprule\# & Input case & Exp & Act & Pass\\\midrule
+17 & missing\_semicolon & R & R & Y\\
+18 & missing\_rparen & R & R & Y\\
+19 & missing\_lparen & R & R & Y\\
+20 & bad\_numeric & R & R & Y\\
+21 & float\_bad\_match & R & R & Y\\
+22 & missing\_class & R & R & Y\\
+23 & missing\_curly & R & R & Y\\
+24 & wrong\_instantiation & R & R & Y\\
+25 & missing\_invocation & R & R & Y\\
+26 & bad\_return\_type & R & R & Y\\
+27 & unclosed\_method & R & R & Y\\
+28 & malformed\_param & R & R & Y\\
+29 & unknown\_char & R & R & Y\\
+30 & trailing\_comma & R & R & Y\\
+31 & wrong\_type & R & R & Y\\
+32 & extra\_closing & R & R & Y\\\bottomrule\end{tabular}\end{table}
+\subsection{Diagnostic Evidence}
+For a duplicate overload the checker reports a message beginning ``Duplicate overload'' with the conflicting name and tuple. For an extra argument it reports ``No matching overload'' and the observed types. For invalid punctuation it reports an expected token and the observed one. For unsupported characters, it reports a character offset. The generated CSV retains each exact message and therefore permits a grader to inspect both accepted/rejected classifications and diagnostics instead of relying on screenshots. Tests cover whitespace and comments, numeric type variants, wrong object names, duplicate signatures, malformed parameters, missing punctuation, and unexpected symbols.
+\subsection{Relationship to the Formal Language}
+The positive suite demonstrates that the implementation accepts supported declaration and invocation forms; the negative suite shows systematic enforcement of some shape and signature constraints. A CFG would permit multiple matching declaration patterns structurally, while the semantic signature table forbids duplicates. Conversely, many strings that belong to an extended Java-like grammar are intentionally outside the implemented subset. A parser that rejects a valid nested argument list is therefore not a complete recognizer for the broad target language; this boundary is explicitly recorded rather than disguised as a successful result.
+\clearpage
+\section{Discussion}
+The distinction between grammar and semantics is the principal design lesson. A method declaration is parsed locally, but overload uniqueness and later call resolution compare information across separated program positions. A dictionary keyed by name and ordered parameter-type tuples provides an explicit implementation of that extra check. Errors are descriptive but could be more useful if the lexer retained line and column and passed them to every exception. Further work should implement nested expressions with recursive parsing, proper method body syntax, variable type environments and more faithful Java overload conversion rules.
+\par The integration with the turnstile does not alter the grammar's semantic validity; it is a demonstration of passing validated events into a DFA. That design keeps the two topics independently testable. Any inconsistent method-body syntax or overload resolution should be treated as a parser bug, not hidden by running the gate simulator.
+\section{Conclusion and References}
+The submitted checker validates a restricted Java-style grammar, uses a semantic signature table, and correctly classifies all 32 test programs (12 accept, 20 reject). It is reproducible with a single command and exposes its grammar as a separate model file. Its present limitations are incomplete language coverage, lack of deeply nested calls, and approximate diagnostics. These limits indicate specific changes needed for a fuller recognizer, not a claim of full Java compatibility.
+\subsection*{Use of Generative AI}
+Generative AI tools were used to assist with project development, including Python code implementation, test creation, and report documentation.
+\begin{thebibliography}{6}
+\bibitem{sipser} M. Sipser, \emph{Introduction to the Theory of Computation}, 3rd ed., Cengage, 2013.
+\bibitem{hopcroft} J. Hopcroft, R. Motwani, and J. Ullman, \emph{Introduction to Automata Theory, Languages, and Computation}, 3rd ed., Pearson, 2006.
+\bibitem{aho} A. Aho, M. Lam, R. Sethi, and J. Ullman, \emph{Compilers: Principles, Techniques, and Tools}, 2nd ed., Pearson, 2007.
+\bibitem{python} Python Software Foundation, ``Python 3 Documentation,'' \url{https://docs.python.org/3/}.
+\bibitem{ieee} IEEE, ``Conference manuscript templates,'' \url{https://www.ieee.org/conferences/publishing/templates.html}.
+\bibitem{spec} S. Kosaraju, ``CS 3110 project assignment specifications,'' course handout, Fall 2026.
+\bibitem{repo} Project source code and reproducible tests, \url{https://github.com/justinli7600/Project-2-Method-Overloading}.
+\end{thebibliography}
+\end{document}
